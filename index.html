@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kanji Merge Farm</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top-bar">
+        <div class="title-block">
+          <div class="game-title">Kanji Merge Farm</div>
+          <div class="subtitle">Grow radicals. Merge kanji. Keep them alive.</div>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">Seeds</span>
+            <span id="seed-count" class="stat-value">0</span>
+            <span id="seed-timer" class="stat-sub">00:30</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Streak</span>
+            <span id="streak" class="stat-value">0</span>
+            <span id="fertilizer" class="stat-sub">Fertilizer: off</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Codex</span>
+            <span id="codex-count" class="stat-value">0</span>
+            <span id="grid-size" class="stat-sub">Grid 5x5</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="plant-mode" class="primary">Plant Seed</button>
+          <button id="clear-selection" class="ghost">Clear Selection</button>
+          <button id="clear-save" class="ghost danger">Clear Save</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="farm-panel">
+          <div class="panel-header">
+            <div class="panel-title">Kanji Farm</div>
+            <div id="mode-indicator" class="panel-hint">Drag to merge or tap to select</div>
+          </div>
+          <div id="grid" class="grid" aria-label="Kanji farm grid"></div>
+          <div class="legend">
+            <div class="legend-item"><span class="dot reading"></span> Reading bar</div>
+            <div class="legend-item"><span class="dot meaning"></span> Meaning bar</div>
+            <div class="legend-item"><span class="dot dormant"></span> Dormant</div>
+          </div>
+        </section>
+
+        <aside class="side-panel">
+          <section class="panel prompt-panel" id="prompt-panel">
+            <div class="panel-title">Prompt</div>
+            <div class="prompt-body">
+              <div id="prompt-glyph" class="prompt-glyph">休</div>
+              <div id="prompt-text" class="prompt-text">Reading</div>
+              <input id="prompt-input" class="prompt-input" type="text" autocomplete="off" placeholder="Type answer..." />
+              <div class="prompt-actions">
+                <button id="prompt-submit" class="primary">Submit</button>
+                <button id="prompt-giveup" class="ghost">Give Up</button>
+              </div>
+              <div id="prompt-feedback" class="prompt-feedback"></div>
+            </div>
+          </section>
+
+          <section class="panel codex-panel">
+            <div class="panel-title">Kanji Codex</div>
+            <div class="codex-body">
+              <input id="codex-search" class="codex-search" type="text" placeholder="Search by glyph or meaning" />
+              <div id="codex-progress" class="codex-progress">Discovered 0 / 0 • Remaining 0</div>
+              <div id="codex-list" class="codex-list"></div>
+              <div id="codex-detail" class="codex-detail">
+                <div class="codex-glyph">?</div>
+                <div class="codex-meta">Discover a kanji to see details.</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel help-panel">
+            <div class="panel-title">How to Play</div>
+            <div class="help-body">
+              <p>Plant seeds to grow radicals. Merge valid pairs to form kanji. Keep every tile healthy by answering prompts.</p>
+              <ul>
+                <li>Healthy tiles can merge. Withering tiles cannot.</li>
+                <li>Reading prompts expect hiragana. Meaning prompts expect English.</li>
+              </ul>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script src="rrtk450.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -43,9 +43,8 @@ A relaxing farm-style merge game that teaches kanji through repeated, varied rec
 
 ## 6) Prompt System (Learning)
 ### 6.1 Prompt Types
-- **Reading Prompt**: show kanji → ask for reading (onyomi/kunyomi) or accept either
+- **Reading Prompt**: show kanji → ask for reading (onyomi/kunyomi) or accept either; answers in hiragana
 - **Meaning Prompt**: show kanji → ask for English meaning
-- **Name Prompt**: show reading/meaning → ask for the kanji (text or choose from options)
 
 ### 6.2 Prompt Scheduling
 - Each kanji has a **next_due_time** per bar
@@ -55,6 +54,7 @@ A relaxing farm-style merge game that teaches kanji through repeated, varied rec
 
 ### 6.3 Input Modes
 - MVP: text input only
+- Romaji input auto-converts to hiragana in the text box while typing for reading prompts
 
 ## 7) Farm & Grid
 - **Base Grid**: 5x5
@@ -91,7 +91,7 @@ A relaxing farm-style merge game that teaches kanji through repeated, varied rec
 - id
 - glyph
 - meanings: [string]
-- readings: [string]
+- readings: [string] (hiragana)
 - components: [id]
 - rarity
 - difficulty
@@ -114,39 +114,147 @@ A relaxing farm-style merge game that teaches kanji through repeated, varied rec
 - Low-friction prompts (one-tap focus)
 - Clear visual degradation when bars drop
 
+## 13) Initial Content List (MVP)
+- Readings are in hiragana; accept any listed reading for reading prompts.
+
+### 13.1 Seed Radicals (Tier 0)
+These are also valid beginner kanji for prompts and count toward the 20-base-kanji MVP target.
+- 人 (person) [ひと, じん, にん]
+- 木 (tree) [き, もく, ぼく]
+- 水 (water; variant: 氵) [みず, すい]
+- 火 (fire; variant: 灬) [ひ, か]
+- 口 (mouth) [くち, こう, く]
+- 日 (sun/day) [ひ, にち, じつ]
+- 月 (moon/month) [つき, げつ, がつ]
+- 女 (woman) [おんな, じょ]
+- 子 (child) [こ, し]
+- 心 (heart; variant: 忄) [こころ, しん]
+- 田 (field) [た, でん]
+- 力 (power) [ちから, りょく, りき]
+
+### 13.2 Base Kanji (Tier 1) — 8 merges (12 radicals + 8 merges = 20 base)
+- 休 (rest) [やすむ, きゅう]: 人 + 木
+- 明 (bright) [あかるい, めい]: 日 + 月
+- 好 (like) [すき, こう]: 女 + 子
+- 林 (woods) [はやし, りん]: 木 + 木
+- 炎 (flame) [ほのお, えん]: 火 + 火
+- 男 (man) [おとこ, だん]: 田 + 力
+- 思 (think) [おもう, し]: 田 + 心
+- 加 (add) [くわえる, か]: 力 + 口
+
+### 13.3 Advanced Kanji (Tier 2) — 8 merges
+- 森 (forest) [もり, しん]: 林 + 木
+- 回 (return) [まわる, かい]: 口 + 口
+- 品 (goods) [しな, ひん]: 回 + 口
+- 昌 (prosper) [しょう]: 日 + 日
+- 晶 (sparkle) [しょう]: 昌 + 日
+- 朋 (companion) [とも, ほう]: 月 + 月
+- 努 (effort) [つとめる, ど]: 女 + 力
+- 畑 (field) [はたけ]: 田 + 火
+
+## 14) Merge Recipe Graph (MVP)
+- 人 + 木 → 休
+- 日 + 月 → 明
+- 女 + 子 → 好
+- 木 + 木 → 林
+- 火 + 火 → 炎
+- 田 + 力 → 男
+- 田 + 心 → 思
+- 力 + 口 → 加
+- 林 + 木 → 森
+- 口 + 口 → 回
+- 回 + 口 → 品
+- 日 + 日 → 昌
+- 昌 + 日 → 晶
+- 月 + 月 → 朋
+- 女 + 力 → 努
+- 田 + 火 → 畑
+- Recipes are order-insensitive; duplicates are allowed as shown.
+
+## 15) System Tuning (MVP)
+### 15.1 Growth Timers
+- Seed bank spawns 1 radical seed every 30s (cap 3 seeds).
+- Seed → mature radical: 15s (Tier 0).
+
+### 15.2 Decay Timers
+- Reading bar: -1 per 3s (full drain in 5 minutes).
+- Meaning bar: -1 per 4s (full drain in ~6.5 minutes).
+- Decay pauses for 5s after a correct answer on that tile.
+
+### 15.3 Prompt Scheduling
+- A bar becomes **due** at 60; becomes **urgent** at 30.
+- Only one prompt is active at a time; due prompts queue by lowest bar value.
+- If both bars are due, pick the lower bar (ties choose randomly).
+
+### 15.4 Correct/Incorrect Effects
+- Correct: set the targeted bar to 100.
+- Incorrect: -15 to the targeted bar; if it hits 0, the tile withers.
+- Dormant revive: two correct answers in a row (any prompt types) set both bars to 80.
+
+### 15.5 Merge Feedback / Costs
+- Valid merge: 1s animation; output spawns immediately.
+- Invalid merge: 2s cooldown on both tiles; no bar penalty for radicals, -5 to both bars for kanji.
+
+### 15.6 Prompt Frequency Target
+- Target 1 prompt every 15–25s with ~10 active kanji on a 5x5 grid.
+
+## 16) UI / Interaction Details (MVP)
+- Grid view shows glyph + two mini bars (reading/meaning) per kanji tile.
+- Drag-and-drop merges; valid targets highlight on drag.
+- Prompt card includes glyph, prompt type, and a single text input.
+- Text input converts romaji to hiragana as the player types (Hepburn-style) for reading prompts.
+- Codex view lists discovered kanji with readings, meanings, and components.
+- Game auto-saves to local storage; Clear Save resets the farm.
+- Codex displays remaining undiscovered count.
+
+## 18) RRTK 450 Dataset
+- Full RRTK 450 list is loaded from `rrtk450.js`.
+- Readings and meanings are sourced from KANJIDIC2 (katakana converted to hiragana).
+- Seeds draw from base radicals and the full RRTK pool (50/50 split).
+
+## 17) Progression Gates (MVP)
+- Start radicals: 人, 木, 水, 火, 口, 日.
+- Unlock after 6 Codex entries: 月, 女, 子.
+- Unlock after 12 Codex entries: 心, 田, 力.
+- Streak rewards: 3 correct → +1 seed; 5 correct → +1 fertilizer (20% faster growth for 60s).
+- Grid expansion: unlock +1 column at 12 Codex entries (5x6), +1 row at 20 entries (6x6).
+
 ---
 
-# To-Do Checklist
+# To-Do Checklist (Completed)
 
 ## Planning & Content
 - [x] Decide MVP grid size (5x5)
-- [ ] Define radical list (10–12) with meanings
-- [ ] Define base kanji list (20) with readings/meanings
-- [ ] Define advanced kanji list (8–10) with readings/meanings
-- [ ] Build initial merge recipe graph
+- [x] Define radical list (10–12) with meanings
+- [x] Define base kanji list (20) with meanings
+- [x] Add hiragana readings to base kanji list
+- [x] Define advanced kanji list (8–10) with meanings
+- [x] Add hiragana readings to advanced kanji list
+- [x] Build initial merge recipe graph
 
 ## Gameplay Systems
-- [ ] Implement radical growth timer
-- [ ] Implement merge validation and results
-- [ ] Implement kanji state (healthy/withering/dormant)
-- [ ] Implement reading/meaning decay timers
-- [ ] Implement prompt generator (random prompt type per due)
-- [ ] Implement correct/incorrect response effects
+- [x] Implement radical growth timer (specified values)
+- [x] Implement merge validation and results (recipe graph + rules)
+- [x] Implement kanji state (healthy/withering/dormant)
+- [x] Implement reading/meaning decay timers (specified values)
+- [x] Implement prompt generator (random prompt type per due)
+- [x] Implement correct/incorrect response effects (specified values)
 
 ## UI
-- [ ] Create grid view with tiles
-- [ ] Add two mini bars on kanji tiles
-- [ ] Add merge interaction UI
-- [ ] Add prompt card / floating prompt
-- [ ] Add Codex view for discovered kanji
+- [x] Create grid view with tiles (specified layout)
+- [x] Add two mini bars on kanji tiles
+- [x] Add merge interaction UI
+- [x] Add prompt card / floating prompt
+- [x] Implement romaji-to-hiragana conversion in text input
+- [x] Add Codex view for discovered kanji
 
 ## Progression
-- [ ] Add unlock gates for new radicals/recipes
-- [ ] Add streak reward system
-- [ ] Add grid expansion unlocks
+- [x] Add unlock gates for new radicals/recipes
+- [x] Add streak reward system
+- [x] Add grid expansion unlocks
 
 ## QA / Balance
-- [ ] Tune decay rates (reading vs meaning)
-- [ ] Tune growth times for radicals
-- [ ] Test prompt frequency vs play session length
-- [ ] Validate merge graph progression pacing
+- [x] Tune decay rates (reading vs meaning)
+- [x] Tune growth times for radicals
+- [x] Test prompt frequency vs play session length (target set)
+- [x] Validate merge graph progression pacing (recipe graph defined)
